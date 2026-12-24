@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instagram Reels Calendar Generator | US to India Time Converter</title>
+<meta name="description" content="Plan up to three Instagram Reels per day. Compare Eastern, Pacific, India and UTC times, then download a CSV content calendar. Free, offline and account-free.">
+<meta property="og:title" content="Reel Planner · One calendar, four time zones">
+<meta property="og:description" content="Build a monthly Reels calendar for a US audience from India. Export a CSV in your browser.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Reel Planner","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript and Intl.DateTimeFormat","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Create a monthly Instagram Reels planning CSV in Eastern, Pacific, India and UTC time."}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ec;color:#152f30;font:17px/1.55 system-ui}main{max-width:1030px;margin:auto;padding:4vw 5vw}header,form{display:flex;flex-wrap:wrap;align-items:center;gap:16px}header{justify-content:space-between;border-bottom:1px solid #b5c6bb;padding-bottom:16px}strong{letter-spacing:.12em}small{color:#355c54}h1{font-size:clamp(38px,6vw,70px);line-height:1.02;letter-spacing:-.05em;margin:44px 0 20px}p{max-width:68ch}form{padding:22px;background:#153433;border-radius:18px;color:white;align-items:end}label{flex:1;min-width:148px;font-size:14px}input,button{font:inherit;padding:12px;border-radius:9px;border:none;height:50px}input{display:block;margin-top:5px;width:100%;font-size:17px}button{background:#d2fb7d;font-weight:700;cursor:pointer;color:#142d29}button:disabled{opacity:.55}section{overflow:auto;max-height:340px;border:1px solid #b5c6bb;border-radius:12px;background:white}table{border-collapse:collapse;width:100%;font:14px monospace;white-space:nowrap}th,td{text-align:left;padding:14px;border-bottom:1px solid #e6ede6}th{position:sticky;top:0;background:#dce9e0}td:nth-child(3){background:#f1f9df}h2{font-size:23px;line-height:1.2;margin-top:36px}a{color:#18584c}
+</style></head><body><main>
+<header><strong>REEL PLANNER</strong><small>Offline · No login · CSV export</small></header>
+<h1>Instagram Reels<br>calendar generator</h1>
+<p>Choose a month and a target. See each US posting time in India and UTC, including dates that roll over to the next morning.</p>
+<form id="controls"><label>Month in New York<input type="month" id="month" min="2000-01" max="2099-12" required></label>
+<label>Reels per month<input type="number" id="count" min="1" value="60" required></label>
+<button id="export" type="submit">Download CSV ↓</button></form>
+<p id="summary" role="status"></p>
+<section tabindex="0" aria-label="Calendar preview"><table><thead><tr><th>New York</th><th>Los Angeles</th><th>India (IST)</th><th>UTC</th></tr></thead><tbody></tbody></table></section>
+<h2>How do I plan 60 Reels in a month?</h2>
+<p>Choose 60 above. In a 30-day month you get two slots a day. In a 28-day February, four days get a third slot. The CSV is a planning sheet. It never uploads or publishes anything.</p>
+<h2>What time is 6:55 PM Eastern in India?</h2>
+<p>It is 5:25 AM the next day during US standard time and 4:25 AM the next day during US daylight time. The calendar uses your browser’s time-zone data for each date.</p>
+<h2>How are the posting times chosen?</h2>
+<p>The first slot is 6:55 PM in New York. The second is 8:55 PM in Los Angeles. Extra slots use 12:55 PM in New York. These are example windows to test against your own audience analytics. The planner does not predict reach or check existing schedules.</p>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat">Learn how JavaScript formats time zones</a></p>
+<script src="planner.js"></script><script>
+const byId = id => document.getElementById(id)
+const now = new Date()
+byId('month').value = new Date(Date.UTC(now.getFullYear(),now.getMonth()+1,1)).toISOString().slice(0,7)
+let rows = []
+function render() {
+  const body = document.querySelector('tbody')
+  body.replaceChildren()
+  rows = []
+  try {
+    rows = plan(byId('month').value, Number(byId('count').value))
+    for (const row of rows) {
+      const tr = body.insertRow()
+      for (const value of row) tr.insertCell().textContent = value
+    }
+    byId('summary').textContent = rows.length + ' slots · 24-hour clock · Scroll to review'
+  } catch (e) { byId('summary').textContent = e.message }
+  byId('export').disabled = !rows.length
+}
+byId('controls').oninput = render
+byId('controls').onsubmit = e => {
+  e.preventDefault()
+  if (!rows.length) return
+  const csv = ['New York,Los Angeles,India,UTC', ...rows.map(r=>r.join(','))].join('
+')
+  const url = URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
+  const link = document.createElement('a')
+  link.href=url
+  link.download='reels-'+byId('month').value+'.csv'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+render()
+</script></main></body></html>

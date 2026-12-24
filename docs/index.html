@@ -49,8 +49,7 @@ byId('controls').oninput = render
 byId('controls').onsubmit = e => {
   e.preventDefault()
   if (!rows.length) return
-  const csv = ['New York,Los Angeles,India,UTC', ...rows.map(r=>r.join(','))].join('
-')
+  const csv = ['New York,Los Angeles,India,UTC', ...rows.map(r=>r.join(','))].join('\r\n')
   const url = URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
   const link = document.createElement('a')
   link.href=url
